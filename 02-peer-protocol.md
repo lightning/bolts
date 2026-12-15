@@ -2147,9 +2147,7 @@ along with the `scriptpubkey` it wants to be paid to.
 #### Requirements
 
 A sending node:
-  - if it hasn't sent a `funding_created` (if it is a funder) or a `funding_signed` (if it is a fundee):
-    - MUST NOT send a `shutdown`
-  - MAY send a `shutdown` before a `channel_ready`, i.e. before the funding transaction has reached `minimum_depth`.
+  - MUST NOT send a `shutdown` before sending and receiving `channel_ready`, unless it is replying to a `shutdown`.
   - if there are updates pending on the receiving node's commitment transaction:
     - MUST NOT send a `shutdown`.
   - MUST NOT send multiple `shutdown` messages.
@@ -2174,14 +2172,13 @@ A sending node:
         * `76` followed by `76` to `80` followed by exactly that many bytes
 
 A receiving node:
-  - if it hasn't received a `funding_signed` (if it is a funder) or a `funding_created` (if it is a fundee):
-    - SHOULD send an `error` and fail the channel.
   - if the `scriptpubkey` is not in one of the above forms:
     - SHOULD send a `warning`.
-  - if it hasn't sent a `channel_ready` yet:
-    - MAY reply to a `shutdown` message with a `shutdown`
-  - once there are no outstanding updates on the peer, UNLESS it has already sent a `shutdown`:
-    - MUST reply to a `shutdown` message with a `shutdown`
+  - if it receives the `shutdown` before sending and receiving `channel_ready`:
+    - MAY reply with a `shutdown` or ignore it.
+  - otherwise:
+    - once there are no outstanding updates on the peer, UNLESS it has already sent a `shutdown`:
+      - MUST reply to a `shutdown` message with a `shutdown`
   - if both nodes advertised the `option_upfront_shutdown_script` feature, and the receiving node received a non-zero-length `shutdown_scriptpubkey` in `open_channel` or `accept_channel`, and that `shutdown_scriptpubkey` is not equal to `scriptpubkey`:
     - MAY send a `warning`.
     - MUST fail the connection.
@@ -3487,7 +3484,7 @@ A node:
   - if `next_commitment_number` is 1 in both the `channel_reestablish` it
     sent and received, and none of those `channel_reestablish` messages
     contain `my_current_funding_locked` or `next_funding` for a splice transaction:
-    - MUST retransmit `channel_ready`.
+    - MUST retransmit `channel_ready` before sending any `shutdown`.
   - otherwise:
     - MUST NOT retransmit `channel_ready`, but MAY send `channel_ready` with
       a different `short_channel_id` `alias` field.
