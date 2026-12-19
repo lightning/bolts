@@ -2156,7 +2156,7 @@ A sending node:
   - MUST NOT send `shutdown` if there is a splice transaction that isn't locked yet.
   - MUST NOT send an `update_add_htlc` after a `shutdown`.
   - if no HTLCs remain in either commitment transaction (including dust HTLCs)
-    and neither side has a pending `revoke_and_ack` to send:
+    and all updates are irrevocably committed:
     - MUST NOT send any `update` message after that point.
   - SHOULD fail to route any HTLC added after it has sent `shutdown`.
   - if it sent a non-zero-length `shutdown_scriptpubkey` in `open_channel` or `accept_channel`:
@@ -2288,7 +2288,7 @@ negotiated, otherwise the requirements are in [Legacy Closing
 Negotiation](#legacy-closing-negotiation-closing_signed).
 
 Both nodes:
-  - After a `shutdown` has been sent and received, AND no HTLCs remain in either commitment transaction:
+  - After a `shutdown` has been sent and received, AND no HTLCs remain in either commitment transaction, AND all updates are irrevocably committed:
     - SHOULD send a `closing_complete` message.
 
 The sender of `closing_complete` (aka. "the closer"):
@@ -2449,7 +2449,7 @@ negotiated, otherwise the requirements [Closing Negotiation:
 `closing_complete` and `closing_sig`](#closing-negotiation-closing_complete-and-closing_sig) apply.
 
 The funding node:
-  - after `shutdown` has been received, AND no HTLCs remain in either commitment transaction:
+  - after `shutdown` has been received, AND no HTLCs remain in either commitment transaction, AND all updates are irrevocably committed:
     - SHOULD send a `closing_signed` message.
 
 The sending node:
