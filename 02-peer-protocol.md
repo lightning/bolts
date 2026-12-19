@@ -3565,7 +3565,7 @@ A node:
         retransmit the exact `update_` messages as previously sent.
   - upon reconnection:
     - if it has sent a previous `shutdown`:
-      - MUST retransmit `shutdown`.
+      - MUST retransmit `shutdown` after any `commitment_signed` it retransmits.
 
 ### Rationale
 
