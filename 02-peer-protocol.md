@@ -2150,13 +2150,13 @@ A sending node:
   - if it hasn't sent a `funding_created` (if it is a funder) or a `funding_signed` (if it is a fundee):
     - MUST NOT send a `shutdown`
   - MAY send a `shutdown` before a `channel_ready`, i.e. before the funding transaction has reached `minimum_depth`.
-  - if there are updates pending on the receiving node's commitment transaction:
+  - if any `update_add_htlc` or `update_fee` it sent is not yet included in a `commitment_signed` it sent:
     - MUST NOT send a `shutdown`.
   - MUST NOT send multiple `shutdown` messages.
   - MUST NOT send `shutdown` if there is a splice transaction that isn't locked yet.
   - MUST NOT send an `update_add_htlc` after a `shutdown`.
   - if no HTLCs remain in either commitment transaction (including dust HTLCs)
-    and neither side has a pending `revoke_and_ack` to send:
+    and all updates are irrevocably committed:
     - MUST NOT send any `update` message after that point.
   - SHOULD fail to route any HTLC added after it has sent `shutdown`.
   - if it sent a non-zero-length `shutdown_scriptpubkey` in `open_channel` or `accept_channel`:
@@ -2178,19 +2178,21 @@ A receiving node:
     - SHOULD send an `error` and fail the channel.
   - if the `scriptpubkey` is not in one of the above forms:
     - SHOULD send a `warning`.
+  - MUST NOT fail the channel because the peer's updates are not yet included in a `commitment_signed`.
   - if it hasn't sent a `channel_ready` yet:
     - MAY reply to a `shutdown` message with a `shutdown`
-  - once there are no outstanding updates on the peer, UNLESS it has already sent a `shutdown`:
-    - MUST reply to a `shutdown` message with a `shutdown`
+  - if it hasn't sent a `shutdown`:
+    - MUST reply with a `shutdown` once the sending node requirements allow it.
   - if both nodes advertised the `option_upfront_shutdown_script` feature, and the receiving node received a non-zero-length `shutdown_scriptpubkey` in `open_channel` or `accept_channel`, and that `shutdown_scriptpubkey` is not equal to `scriptpubkey`:
     - MAY send a `warning`.
     - MUST fail the connection.
 
 #### Rationale
 
-If channel state is always "clean" (no pending changes) when a
-shutdown starts, the question of how to behave if it wasn't is avoided:
-the sender always sends a `commitment_signed` first.
+Updates sent before `shutdown` are committed as usual, and closing negotiation
+waits until both commitment transactions include them. The sender restriction on
+unsigned `update_add_htlc` and `update_fee` exists only because some older nodes
+fail the channel upon receipt of `shutdown` while they are pending.
 
 As shutdown implies a desire to terminate, it implies that no new
 HTLCs will be added or accepted.  Once any HTLCs are cleared, there are no commitments
@@ -2214,7 +2216,7 @@ implementation tends to ignore specifications like this one!), but it
 provides an incremental improvement in security by requiring the cooperation
 of the receiving node to change the `scriptpubkey`.
 
-The `shutdown` response requirement implies that the node sends `commitment_signed` to commit any outstanding changes before replying; however, it could theoretically reconnect instead, which would simply erase all outstanding uncommitted changes.
+The `shutdown` response requirement implies that the node sends `commitment_signed` to commit its own unsigned `update_add_htlc` or `update_fee` before replying; however, it could theoretically reconnect instead, which would simply erase all outstanding uncommitted changes.
 
 `OP_RETURN` is only standard if followed by PUSH opcodes, and the total script
 is 83 bytes or less. We are slightly stricter, to only allow a single PUSH, but
@@ -2288,7 +2290,7 @@ negotiated, otherwise the requirements are in [Legacy Closing
 Negotiation](#legacy-closing-negotiation-closing_signed).
 
 Both nodes:
-  - After a `shutdown` has been sent and received, AND no HTLCs remain in either commitment transaction:
+  - After a `shutdown` has been sent and received, AND no HTLCs remain in either commitment transaction, AND all updates are irrevocably committed:
     - SHOULD send a `closing_complete` message.
 
 The sender of `closing_complete` (aka. "the closer"):
@@ -2449,7 +2451,7 @@ negotiated, otherwise the requirements [Closing Negotiation:
 `closing_complete` and `closing_sig`](#closing-negotiation-closing_complete-and-closing_sig) apply.
 
 The funding node:
-  - after `shutdown` has been received, AND no HTLCs remain in either commitment transaction:
+  - after `shutdown` has been received, AND no HTLCs remain in either commitment transaction, AND all updates are irrevocably committed:
     - SHOULD send a `closing_signed` message.
 
 The sending node:
@@ -3565,7 +3567,7 @@ A node:
         retransmit the exact `update_` messages as previously sent.
   - upon reconnection:
     - if it has sent a previous `shutdown`:
-      - MUST retransmit `shutdown`.
+      - MUST retransmit `shutdown` after any `commitment_signed` it retransmits.
 
 ### Rationale
 
