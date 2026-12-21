@@ -302,7 +302,8 @@ The reader of a `blinded_path_v2`:
     [Packet Construction](#packet-construction).
   - MUST use `blinded_node_id` and `encrypted_hop_data` of each hop in `path`
     unmodified.
-  - if the number of prepended hops plus `num_hops` is greater than `NUM_SLOTS`:
+  - if `num_hops` is 0, or the number of prepended hops plus `num_hops` is
+    greater than `NUM_SLOTS`:
     - MUST NOT use the path.
 
 ## The `e2e_payload`
