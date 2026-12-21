@@ -286,7 +286,7 @@ The writer of a `blinded_path_v2`:
     as specified for the writer of a `blinded_path` in
     [Route Blinding](04-onion-routing.md#route-blinding).
   - MUST set `first_node_id` to `N_0` and `first_path_key` to `E_0`.
-  - MUST NOT set `num_hops` greater than `NUM_SLOTS`.
+  - MUST set `num_hops` to at least 1 and at most `NUM_SLOTS`.
   - MUST NOT create a path in which `N_{i+1}` is equal to `N_{i-1}` or `N_i`.
   - for every non-final hop:
     - MUST encrypt a `forward_hop_data` with `next_node_id` set to `N_{i+1}` and
