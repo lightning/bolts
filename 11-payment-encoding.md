@@ -864,6 +864,29 @@ instead of failing would accept it.
 > ### Invalid sub-millisatoshi precision.
 > lnbc2500000001p1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4jsxqzpusp5zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zygs9qrsgq0lzc236j96a95uv0m3umg28gclm5lqxtqqwk32uuk4k6673k6n5kfvx3d2h8s295fad45fdhmusm8sjudfhlf6dcsxmfvkeywmjdkxcp99202x
 
+> ### `amount` with a leading 0.
+> lnbc02500u1pvjluezsp5zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zygspp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4jsxqzpu9qrsgq8kyxr8e0chg0shgxxxk5q3dhjyg754ze5rpt8ywll0gtqkxrpkqrh4wsvl0xnkhgrz3jm6a7mk77735p0hfvdwu38sq25p49jveu0esqgmhtyf
+
+This is the $3 coffee example with `amount` written as `02500u`.
+
+> ### `x` field with a non-minimal `data_length`.
+> lnbc2500u1pvjluezsp5zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zygspp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4jsxqrqpu9qrsgqzyqd9q802sdk0zgkl7wmcs5k6gxyxt8vf45e7t9d90wh0q7r3mfzmwpj7s8aae8u5klqppr3fm42s2x7hfmx3zlpzagf4jsruvjfa5gpkdxk0p
+
+This is the $3 coffee example with its `x` field encoded as `xqrqpu`
+(`data_length` 3) instead of `xqzpu`.
+
+> ### `c` field with a non-minimal `data_length`.
+> lnbc9678785340p1pwmna7lpp5gc3xfm08u9qy06djf8dfflhugl6p7lgza6dsjxq454gxhj9t7a0sd8dgfkx7cmtwd68yetpd5s9xar0wfjn5gpc8qhrsdfq24f5ggrxdaezqsnvda3kkum5wfjkzmfqf3jkgem9wgsyuctwdus9xgrcyqcjcgpzgfskx6eqf9hzqnteypzxz7fzypfhg6trddjhygrcyqezcgpzfysywmm5ypxxjemgw3hxjmn8yptk7untd9hxwg3q2d6xjcmtv4ezq7pqxgsxzmnyyqcjqmt0wfjjq6t5v4khxsp5zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zygsxqyjw5qcqzq2rzjq0gxwkzc8w6323m55m4jyxcjwmy7stt9hwkwe2qxmy8zpsgg7jcuwz87fcqqeuqqqyqqqqlgqqqqn3qq9q9qrsgqf4p0z8456e0ct5qnmr7e2g7jyctacsl6fr4xml2kq45v560xkxrk0xzj90gxf5s5rxl0yqgsaepp0ue5y6xj9nm6zgvyxztp3kvm6zcphp2kda
+
+This is the pico-BTC example with its `c` field encoded as `cqzq2`
+(`data_length` 2) instead of `cqp2`.
+
+> ### `9` field with a non-minimal `data_length`.
+> lnbc2500u1pvjluezsp5zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zygspp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4jsxqzpu9qyqsgqf46kgmpz0nsylrpe7uzaq8gz6zvkyn64qmljnpdawv8stqt2eurj2ygxmkmwdsndzzaz092xwvsscnpfdj0lyfzh3f9q5g7k5wtytygpv2s34a
+
+This is the $3 coffee example with its `9` field encoded as `9qyqsgq`
+(`data_length` 4) instead of `9qrsgq`.
+
 > ### Missing required `s` field.
 > lnbc20m1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqhp58yjmdan79s6qqdhdzgynm4zwqd5d7xmw5fk98klysy043l2ahrqs9qrsgq7ea976txfraylvgzuxs8kgcw23ezlrszfnh8r6qtfpr6cxga50aj6txm9rxrydzd06dfeawfk6swupvz4erwnyutnjq7x39ymw6j38gp49qdkj
 
