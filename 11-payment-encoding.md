@@ -80,6 +80,8 @@ A reader:
     - if `amount` contains a non-digit OR is followed by anything except
     a `multiplier` (see table above):
   	  - MUST fail the payment.
+    - if `amount` begins with `0`:
+      - MUST fail the payment.
     - if the `multiplier` is present:
 	  - MUST multiply `amount` by the `multiplier` value to derive the
       amount required for payment.
@@ -97,6 +99,11 @@ whatever is being offered in return.
 
 The `p` multiplier would allow to specify sub-millisatoshi amounts, which cannot be transferred on the network, since HTLCs are denominated in millisatoshis.
 Requiring a trailing `0` decimal ensures that the `amount` represents an integer number of millisatoshis.
+
+The signature covers the human readable part as it was written. A reader
+that rebuilds it from the parsed `amount` would drop any leading 0s and
+check the signature against different data, so an `amount` with a leading
+0 is rejected rather than left to each implementation.
 
 Note that non-largest multipliers have been encountered in the wild, and as
 such invoice parsers should handle them.
@@ -238,7 +245,7 @@ A reader:
     - MUST use that as [`payment_metadata`](04-onion-routing.md#payload-format)
   - if a `c`, `x`, or `9` field is provided which has a non-minimal `data_length`
     (i.e. begins with 0 field elements):
-    - SHOULD treat the invoice as invalid.
+    - MUST fail the payment.
 
 
 ### Rationale
@@ -259,6 +266,12 @@ Requiring exactly one `p` and exactly one `s` field prevents different
 components from selecting different payment hashes or payment secrets from the
 same signed invoice. A missing `p` field leaves nothing to pay to, so it is
 rejected outright rather than left to each implementation.
+
+Rejecting a non-minimal `c`, `x` or `9` field follows the same reasoning as
+for a leading 0 in `amount`: a reader that re-encodes the parsed value when
+checking the signature would hash different data than the writer signed. It
+would then either recover a different public key or reject an invoice that
+other readers accept.
 
 The `n` field can be used to explicitly specify the destination node ID,
 instead of requiring public-key recovery.
